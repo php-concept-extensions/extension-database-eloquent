@@ -39,5 +39,14 @@ final class PaginationConfiguratorServiceProvider extends AbstractServiceProvide
 
             return $request?->getUri()->getPath() ?? '/';
         });
+
+        Paginator::queryStringResolver(function() use ($container): array {
+            $request = ContainerDependency::getOrNull($container, RequestContextInterface::class)?->current();
+            if ($request === null) {
+                return [];
+            }
+
+            return $request->getQueryParams();
+        });
     }
 }
