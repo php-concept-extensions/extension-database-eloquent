@@ -144,9 +144,12 @@ class DatabaseEloquentServiceProvider extends AbstractServiceProvider implements
         $capsuleManager = new CapsuleManager();
         $capsuleManager->addConnection($this->connection);
 
+        // Dispatcher must be set before bootEloquent() — Capsule only wires it onto
+        // Eloquent\Model during boot. After boot, setEventDispatcher only binds on the
+        // Capsule container and model events (saving/etc.) never fire.
+        $capsuleManager->setEventDispatcher(new Dispatcher(new IlluminateContainer()));
         $capsuleManager->setAsGlobal();
         $capsuleManager->bootEloquent();
-        $capsuleManager->setEventDispatcher(new Dispatcher(new IlluminateContainer()));
 
         $capsuleManager->getConnection()->listen(function(QueryExecuted $query) use ($container): void {
             $this->logQueries($container, $query);
